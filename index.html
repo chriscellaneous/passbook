@@ -201,6 +201,9 @@ header.stack { margin-bottom: 6px; padding-top: 10px; }
 .welcome-card h2 { margin: 0; font-size: 1.5rem; color: var(--accent); }
 .welcome-card p { margin: 0; line-height: 1.5; font-size: 1.05rem; }
 .welcome-card .w-os { margin: 8px 0 -4px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.w-note { display: block; margin-top: 2px; font-size: .9rem; font-weight: 400; }
+.w-note svg { height: 1em; width: auto; vertical-align: -0.12em; margin: 0 2px; }
+.w-os .w-br { display: block; margin-top: 2px; font-size: 1rem; font-weight: 400; color: var(--fg); text-transform: none; letter-spacing: 0; }
 .welcome-card .w-step { display: flex; align-items: center; gap: 14px; font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
 .welcome-card .w-ico { flex: none; width: 46px; height: 46px; border-radius: 11px; background: #fff; color: #111; display: flex; align-items: center; justify-content: center; }
 .welcome-card .w-ico svg { width: 30px; height: 30px; }
@@ -818,7 +821,7 @@ body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{mar
       var later = btn("Not now", "", close);
     } else {
       para("Add Passbook to your Home Screen so it works like an app.");
-      function step(svg, text) {
+      function step(svg, text, noteHtml) {
         var r = document.createElement("div");
         r.className = "w-step";
         var ic = document.createElement("span");
@@ -826,25 +829,26 @@ body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{mar
         ic.innerHTML = svg;
         var tx = document.createElement("span");
         tx.textContent = text;
+        if (noteHtml) { var nt = document.createElement("span"); nt.className = "w-note"; nt.innerHTML = noteHtml; tx.appendChild(nt); }
         r.appendChild(ic);
         r.appendChild(tx);
         card.appendChild(r);
       }
-      function head(t) { var d = document.createElement("h3"); d.className = "w-os"; d.textContent = t; card.appendChild(d); }
-      var ICO_DOTS = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="18" cy="12" r="1.9" fill="currentColor"/></svg>';
+      function head(t, browsers) { var d = document.createElement("h3"); d.className = "w-os"; d.textContent = t + " "; var b = document.createElement("span"); b.className = "w-br"; b.textContent = "(" + browsers + ")"; d.appendChild(b); card.appendChild(d); }
+      var ICO_DOTS = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="18.5" r="1.9" fill="currentColor"/></svg>';
       var ICO_SHARE = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       var ICO_MORE = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       var ICO_PLUS = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
       var ICO_ADD = '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><text x="17" y="22" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">Add</text></svg>';
       var ICO_PAGE = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="pm-notch"><rect width="24" height="24" fill="#fff"/><circle cx="5.4" cy="6.75" r="1.45" fill="#000"/></mask></defs><g mask="url(#pm-notch)" fill="currentColor" opacity=".55"><rect x="3.5" y="2.5" width="8.5" height="8.5" rx="1.5"/><circle cx="12.7" cy="6.75" r="1.45"/></g><path d="M4.45 15.1h13.95M4.45 20.2h9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg>';
-      head("iPhone (Safari)");
-      step(ICO_PAGE, "1. Tap the menu button, the puzzle piece above two lines, next to the web address.");
+      head("iPhone", "Safari");
+      step(ICO_PAGE, "1. Tap the menu button.");
       step(ICO_SHARE, "2. Tap SHARE.");
       step(ICO_MORE, "3. If you don't see ADD TO HOME SCREEN, tap VIEW MORE.");
       step(ICO_PLUS, "4. Tap ADD TO HOME SCREEN.");
       step(ICO_ADD, "5. Tap ADD in the top right corner.");
-      head("Android (Chrome)");
-      step(ICO_DOTS, "1. Tap the menu button (three dots, top right).");
+      head("Android", "Chrome, Firefox, Samsung Internet");
+      step(ICO_DOTS, "1. Tap the menu button.", 'Depending on your device, it may look like <svg role="img" aria-label="three dots" viewBox="0 0 8 20"><circle cx="4" cy="3.5" r="2" fill="currentColor"/><circle cx="4" cy="10" r="2" fill="currentColor"/><circle cx="4" cy="16.5" r="2" fill="currentColor"/></svg> or <svg role="img" aria-label="three lines" viewBox="0 0 20 20"><path d="M2 4h16M2 10h16M2 16h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>');
       step(ICO_PLUS, "2. Tap ADD TO HOME SCREEN or INSTALL APP.");
       step(ICO_ADD, "3. Tap ADD or INSTALL to confirm.");
       para("Open Passbook from your Home Screen and scan your passes there.");
