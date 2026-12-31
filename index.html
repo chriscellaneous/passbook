@@ -73,9 +73,9 @@ body {
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 .wrap { max-width: 420px; margin: 0 auto; display: grid; gap: 10px; transition: padding-top 0.3s ease; }
-body.no-passes .wrap { padding-top: 26svh; }
+body.no-passes .wrap { padding-top: 12svh; }
 @media (prefers-reduced-motion: reduce) { .wrap { transition: none; } }
-h1 { font-size: min(calc((100vw - 32px) / 10.6), 2.6rem); display: flex; align-items: center; justify-content: center; gap: .3em; font-weight: 900; margin: 0; white-space: nowrap; text-align: center; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: min(calc((100vw - 32px) / 9.4), 2.95rem); display: flex; align-items: center; justify-content: center; gap: .3em; font-weight: 900; margin: 0; white-space: nowrap; text-align: center; text-transform: uppercase; color: var(--accent); }
 h2 { font-size: 0.9rem; margin: 0; color: var(--accent); }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 .stack { display: grid; gap: 12px; }
@@ -225,6 +225,22 @@ button.file-btn { border: none; font: inherit; }
 .cam-status { color: #ffffff; margin: 0; font-size: 0.9rem; max-width: 420px; text-align: center; }
 .cam-torch { min-height: 46px; padding: 10px 28px; border-radius: 12px; border: 2px solid #ffffff; background: transparent; color: #ffffff; font-weight: 700; text-transform: uppercase; }
 .cam-cancel { min-height: 46px; padding: 10px 28px; border-radius: 12px; border: none; background: #e6e6e6; color: #111111; font-weight: 700; text-transform: uppercase; }
+.total{text-align:center;margin:-14px 0 4px;color:var(--fg);font-size:1rem}
+.tag{display:inline-block;margin-top:6px;margin-right:6px;padding:1px 10px;border-radius:999px;font-size:.75rem;text-transform:uppercase;border:1px solid var(--line)}
+.tag.soon{background:var(--accent);border-color:var(--accent);color:#fff}
+.pass-overlay .pass-sheet{flex:1;min-height:0;width:100%}
+.pass-overlay .pass-hint{position:relative;z-index:1;order:-1;box-sizing:border-box;width:100%;padding:14px 16px;border-radius:14px;background:#f0f0f0;border:1px solid #cfcfcf;color:#111}
+.pass-overlay .pass-hint p{text-wrap:balance}
+.pass-overlay .pass-big{margin-block:0 auto;width:min(100%,460px,max(240px,100vh - 310px))}
+.pass-overlay .pass-big.made{margin-block:-20px auto;width:min(100vw * var(--fit,1),540px,max(240px,100vh - 310px));max-width:none}
+.pass-overlay .pass-actions{flex:none}
+.pass-overlay .pass-actions button.done-btn{min-height:76px;font-size:1.5rem}
+.fine .affil{color:var(--muted);text-align:center;text-wrap:balance}
+#help-btn{display:block;width:100%;min-height:46px;margin:0;padding:6px 18px;border:none;border-radius:12px;background:#48484a;color:#fff;font-size:1rem;font-weight:700;text-transform:uppercase;text-decoration:none}
+body.no-passes header.stack{margin-bottom:5svh}
+body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{margin-top:7svh}
+.acct-msg.local-only{color:#ff5468;font-weight:700}
+.credit{margin:6px 0 0;text-align:center;font-size:.8rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -235,6 +251,7 @@ button.file-btn { border: none; font: inherit; }
       <h1 aria-label="Passbook"><img class="logo-mark" alt="" src="data:image/png;base64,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"><span class="logo-word"><span class="lw-a">Pass</span><span class="lw-b">book</span></span></h1>
     </div>
   </header>
+<p class="total" id="total"></p>
 
 
 
@@ -260,9 +277,7 @@ button.file-btn { border: none; font: inherit; }
         <p>QR code found.<br>Check the date, then add it.</p>
       </div>
       <button type="button" class="file-btn" id="add-btn" hidden>Add to Passbook</button>
-      <div class="fine">
-        <p class="affil">This program is not affiliated with the university, the College of Medicine, or any cardmember services.</p>
-      </div>
+      <button type="button" class="help-btn" id="help-btn">How to set up</button>
       <p class="msg" id="add-msg" role="status" aria-live="polite"></p>
       <input id="photo" class="visually-hidden" type="file" accept="image/*" capture="environment">
     </form>
@@ -272,6 +287,10 @@ button.file-btn { border: none; font: inherit; }
     <p class="acct-msg" id="acct-msg" role="status" aria-live="polite"></p>
     <button type="button" class="acct-btn" id="acct-btn">Get a restore code</button>
     <button type="button" class="acct-btn" id="restore-btn">I have a restore code</button>
+      <div class="fine">
+        <p class="affil">This program is not affiliated with the University of Cincinnati, the College of Medicine, or any cardmember services.</p>
+      </div>
+      <p class="credit">Created by CLC&trade;</p>
   </section>
 </div>
 
@@ -363,6 +382,7 @@ button.file-btn { border: none; font: inherit; }
     var m = document.getElementById("acct-msg"), b = document.getElementById("acct-btn"), r = document.getElementById("restore-btn");
     if (!m || !b || !r) return;
     if (revealTimer) return; // the code is on the button; leave it alone until it hides
+    m.classList.toggle("local-only", !restoreCode);
     if (restoreCode) {
       m.textContent = backupState === "saving" ? "Saving your passes..." :
         backupState === "waiting" ? "Not backed up yet. It will try again when you are connected." : "Your passes are backed up.";
@@ -520,11 +540,16 @@ button.file-btn { border: none; font: inherit; }
     ov.setAttribute("aria-label", c.name);
     var sheet = el("div", "pass-sheet");
     var big = el("img", "pass-big");
+    // Generated codes have a wide white border: widen them past the screen edge, keeping 2 squares of white each side.
+    if (c.code) {
+      big.className += " made";
+      big.onload = function () { var m = big.naturalWidth / 12; big.style.setProperty("--fit", m / (m - 4)); };
+    }
     big.src = qrSrc(c);
     big.alt = "QR code for " + c.name;
     sheet.appendChild(big);
     var hint = el("div", "pass-hint");
-    hint.innerHTML = '<p class="disclaimer">Remember: This is an independent app\u2014it cannot communicate directly with the gate scanner, so be sure to select <span class="btn-chip">REDEEMED <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span> to keep an accurate account.</p><p>Tap <span class="btn-chip close-chip">CLOSE <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></span> to go back</p>';
+    hint.innerHTML = '<p class="disclaimer">This is an independent app\u2014it cannot communicate directly with the gate scanner, so be sure to select <span class="btn-chip">REDEEMED <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span> to keep an accurate account.</p><p>Tap <span class="btn-chip close-chip">CLOSE <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></span> to go back</p>';
     sheet.appendChild(hint);
     var done = el("button", "done-btn");
     done.innerHTML = '<svg width="36" height="36" style="transform:translateY(-1px)" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -566,9 +591,11 @@ button.file-btn { border: none; font: inherit; }
 
   function render() {
     list.textContent = "";
+    var sum = cards.reduce(function (t, c) { return t + c.left; }, 0);
+    document.getElementById("total").textContent = cards.length ? sum + (sum === 1 ? " use left" : " uses left") : "";
     document.body.classList.toggle("no-passes", !cards.length);
     if (!cards.length) return;
-    cards.slice().sort(function (a, b) { return expKey(a) - expKey(b); }).forEach(function (c) {
+    cards.slice().sort(function (a, b) { return expKey(a) - expKey(b); }).forEach(function (c, i, all) {
       var panel = el("article", "panel card-block stack");
 
       var head = el("div", "card-head");
@@ -576,6 +603,11 @@ button.file-btn { border: none; font: inherit; }
       nameWrap.appendChild(el("div", "name", CARD_NAME));
       if (c.added) nameWrap.appendChild(el("div", "exp", "Added on " + fmtDay(c.added) + "."));
       if (c.exp) nameWrap.appendChild(el("div", "exp", c.exp.replace(/^Expires (\w+) (\d+), (\d{4})$/, function (m, mo, d, y) { return "Expires " + (mo.length <= 4 ? mo : mo.slice(0, 3)) + " " + d + ", " + y + "."; })));
+      var k = expKey(c), days = Infinity;
+      if (k !== Infinity) days = Math.ceil((new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+      var first = all.filter(function (x) { return x.left > 0; })[0];
+      if (all.length > 1 && first === c) nameWrap.appendChild(el("span", "tag", "Use first"));
+      if (c.left > 0 && days >= 0 && days <= 14) nameWrap.appendChild(el("span", "tag soon", days === 0 ? "Expires today" : "Expires in " + days + (days === 1 ? " day" : " days")));
       head.appendChild(nameWrap);
       var count = el("div", "count" + (c.left <= 3 ? " low" : ""));
       var numIn = document.createElement("input");
@@ -620,8 +652,8 @@ button.file-btn { border: none; font: inherit; }
       }
       panel.appendChild(dots);
 
-      if (c.left > 0 && c.left <= 2) {
-        panel.appendChild(el("p", "warn", "Only " + c.left + " left"));
+      if (c.left > 0 && c.left <= 3) {
+        panel.appendChild(el("p", "warn", "Running low"));
       }
       if (c.left === 0) {
         panel.appendChild(el("p", "warn", "This pass is used up"));
@@ -726,12 +758,10 @@ button.file-btn { border: none; font: inherit; }
     installEvt = e;
     if (window.__welcomeInstall) window.__welcomeInstall();
   });
-  // First-run welcome. Shows once, only while there are no passes.
-  (function () {
+  // Set-up help. Opens only when the How to set up link is tapped.
+  function openWelcome() {
     var KEY = "passbook.welcomeSeen.v1";
-    function seen() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
     function markSeen() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
-    if (seen() || cards.length) return;
     var standalone = (window.navigator.standalone === true) ||
       (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
     var ov = document.createElement("div");
@@ -829,7 +859,8 @@ button.file-btn { border: none; font: inherit; }
     outer.appendChild(btns);
     ov.appendChild(outer);
     document.body.appendChild(ov);
-  })();
+  }
+  document.getElementById("help-btn").addEventListener("click", openWelcome);
 
   var camBtn = document.getElementById("cam-btn"); // live camera button removed from the page
   var camStream = null, camRaf = null, camOv = null;
