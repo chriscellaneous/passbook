@@ -267,6 +267,7 @@ body.no-passes #total{display:none}
 body.no-passes #acct-sec{margin-top:30px}
 #acct-btn{background:#fff;color:#c8102e;border-color:#fff}
 #restore-btn{background:transparent;color:#fff;border:2px solid #c8102e}
+#reset-btn{background:transparent;color:#d1d1d6;border:2px solid #636366}
 </style>
 </head>
 <body>
@@ -314,6 +315,7 @@ body.no-passes #acct-sec{margin-top:30px}
   <section class="stack acct" id="acct-sec" aria-label="Backup">
     <button type="button" class="acct-btn" id="acct-btn">Get a restore code</button>
     <button type="button" class="acct-btn" id="restore-btn">Enter restore code</button>
+    <button type="button" class="acct-btn" id="reset-btn" hidden>Reset restore code</button>
       <p class="acct-msg" id="acct-msg" role="status" aria-live="polite"></p>
       <div class="fine">
         <p class="affil">This program is not affiliated with the University of Cincinnati, the College of Medicine, or any cardmember services.</p>
@@ -381,7 +383,7 @@ body.no-passes #acct-sec{margin-top:30px}
       headers: { apikey: SB_KEY, "Content-Type": "application/json" },
       body: JSON.stringify(body)
     }).then(function (r) {
-      if (!r.ok) throw new Error(String(r.status));
+      if (!r.ok) return r.text().then(function (t) { throw new Error(t.indexOf("retired code") >= 0 ? "retired" : String(r.status)); });
       return r.status === 204 ? null : r.text().then(function (t) { return t ? JSON.parse(t) : null; });
     });
   }
@@ -393,9 +395,14 @@ body.no-passes #acct-sec{margin-top:30px}
   function pushNow() {
     if (!restoreCode) return;
     pushing = pushing.then(function () {
+      if (!restoreCode) return;
       backupState = "saving"; renderAcct();
       return upload(restoreCode).then(function () { backupState = "ok"; setItem(DIRTY_KEY, ""); },
-        function () { backupState = "waiting"; }).then(renderAcct);
+        function (e) {
+          if (!e || e.message !== "retired") { backupState = "waiting"; return; }
+          // This code was reset on another phone, so forget it here.
+          restoreCode = ""; setItem(CODE_KEY, ""); setItem(DIRTY_KEY, ""); backupState = "ok";
+        }).then(renderAcct);
     });
   }
   function schedulePush() {
@@ -408,6 +415,8 @@ body.no-passes #acct-sec{margin-top:30px}
   function renderAcct() {
     var m = document.getElementById("acct-msg"), b = document.getElementById("acct-btn"), r = document.getElementById("restore-btn");
     if (!m || !b || !r) return;
+    var x = document.getElementById("reset-btn");
+    if (x) x.hidden = !restoreCode;
     if (revealTimer) return; // the code is on the button; leave it alone until it hides
     m.classList.toggle("local-only", !restoreCode);
     if (restoreCode) {
@@ -491,6 +500,38 @@ body.no-passes #acct-sec{margin-top:30px}
     });
   }
 
+  // Two taps, like Redeemed. The new copy is saved before the old one is removed.
+  var resetTimer = null;
+  function disarmReset() {
+    clearTimeout(resetTimer); resetTimer = null;
+    document.getElementById("reset-btn").textContent = "Reset restore code";
+  }
+  function resetCode() {
+    var x = document.getElementById("reset-btn"), m = document.getElementById("acct-msg");
+    if (!resetTimer) {
+      x.textContent = "Confirm?";
+      resetTimer = setTimeout(disarmReset, 4000);
+      return;
+    }
+    disarmReset();
+    if (revealTimer) hideCode();
+    var old = restoreCode, code = newCode(), removed = true;
+    x.disabled = true; m.textContent = "Making your code...";
+    clearTimeout(pushTimer);
+    pushing = pushing.then(function () {
+      return upload(code).then(function () {
+        restoreCode = code; setItem(CODE_KEY, code);
+        backupState = "ok"; setItem(DIRTY_KEY, "");
+        return rpc("delete_vault", { p_code: old }).catch(function () { removed = false; }).then(function () {
+          x.disabled = false; renderAcct(); showCode();
+          if (!removed) m.textContent = "New code made, but the old one may still work.";
+        });
+      }, function () {
+        x.disabled = false; m.textContent = "Couldn't reset. Your old code still works.";
+      });
+    });
+  }
+
   function openRestore() {
     var s = sheet("Restore your passes");
     var lab = el("label", "auth-lab", "Restore code");
@@ -526,6 +567,7 @@ body.no-passes #acct-sec{margin-top:30px}
     if (!b || !r) return;
     b.addEventListener("click", function () { if (!restoreCode) { createCode(); } else if (revealTimer) { copyCode(); } else { revealCode(); } });
     r.addEventListener("click", openRestore);
+    document.getElementById("reset-btn").addEventListener("click", resetCode);
     renderAcct();
     function retry() { if (getItem(DIRTY_KEY)) pushNow(); }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) retry(); });
