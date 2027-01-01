@@ -201,6 +201,7 @@ header.stack { margin-bottom: 6px; padding-top: 10px; }
 .welcome-card h2 { margin: 0; font-size: 1.5rem; color: var(--accent); }
 .welcome-card p { margin: 0; line-height: 1.5; font-size: 1.05rem; }
 .welcome-card .w-os { margin: 8px 0 -4px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+.welcome-card .w-warn { color: #ff5468; }
 .w-note { display: block; margin-top: 2px; font-size: .9rem; font-weight: 400; }
 .w-note svg { height: 1em; width: auto; vertical-align: -0.12em; margin: 0 2px; }
 .w-os .w-br { display: block; margin-top: 2px; font-size: 1rem; font-weight: 400; color: var(--fg); text-transform: none; letter-spacing: 0; }
@@ -424,7 +425,7 @@ body.no-passes #acct-sec{margin-top:30px}
         backupState === "waiting" ? "Not backed up yet. It will try again when you are connected." : "Your passes are backed up.";
       b.textContent = "Show my restore code";
     } else {
-      m.textContent = "Your passes are saved on this device.\nIf you erase your browser history, they'll disappear.\nConsider a backup code to keep them safe.";
+      m.textContent = "Your passes are saved on this device.\nIf you erase your browser history, they'll disappear.\nGet a restore code to keep them safe.";
       b.textContent = "Get a restore code";
     }
   }
@@ -454,7 +455,7 @@ body.no-passes #acct-sec{margin-top:30px}
     var s = sheet("Your restore code");
     s.body.appendChild(el("p", "restore-code", pretty(restoreCode)));
     s.body.appendChild(el("p", "", "Save this in your password app, or write it down and keep it in your wallet. It brings your passes back on a new or cleared phone. Anyone who has it can see your passes, and it can't be recovered if you lose it."));
-    var copy = s.button("Copy code", "file-btn", function () {
+    var copy = s.button("Copy restore code", "file-btn", function () {
       var fail = function () { copy.textContent = "Couldn't copy. Write it down."; };
       if (!navigator.clipboard) { fail(); return; }
       navigator.clipboard.writeText(pretty(restoreCode)).then(function () { copy.textContent = "Copied"; }, fail);
@@ -477,7 +478,7 @@ body.no-passes #acct-sec{margin-top:30px}
     bar.style.animationDuration = REVEAL_MS + "ms";
     bar.setAttribute("aria-hidden", "true");
     b.appendChild(bar);
-    m.textContent = "Tap the code to copy it.";
+    m.textContent = "Tap the restore code to copy it.";
     revealTimer = setTimeout(hideCode, REVEAL_MS);
   }
   function copyCode() {
@@ -490,13 +491,13 @@ body.no-passes #acct-sec{margin-top:30px}
   function createCode() {
     var b = document.getElementById("acct-btn"), m = document.getElementById("acct-msg");
     var code = newCode();
-    b.disabled = true; m.textContent = "Making your code...";
+    b.disabled = true; m.textContent = "Making your restore code...";
     upload(code).then(function () {
       restoreCode = code; setItem(CODE_KEY, code);
       b.disabled = false; backupState = "ok"; renderAcct(); showCode();
       schedulePush();
     }, function () {
-      b.disabled = false; m.textContent = "Couldn't make a code. Check your connection and try again.";
+      b.disabled = false; m.textContent = "Couldn't make a restore code. Check your connection and try again.";
     });
   }
 
@@ -516,7 +517,7 @@ body.no-passes #acct-sec{margin-top:30px}
     disarmReset();
     if (revealTimer) hideCode();
     var old = restoreCode, code = newCode(), removed = true;
-    x.disabled = true; m.textContent = "Making your code...";
+    x.disabled = true; m.textContent = "Making your restore code...";
     clearTimeout(pushTimer);
     pushing = pushing.then(function () {
       return upload(code).then(function () {
@@ -524,10 +525,10 @@ body.no-passes #acct-sec{margin-top:30px}
         backupState = "ok"; setItem(DIRTY_KEY, "");
         return rpc("delete_vault", { p_code: old }).catch(function () { removed = false; }).then(function () {
           x.disabled = false; renderAcct(); showCode();
-          if (!removed) m.textContent = "New code made, but the old one may still work.";
+          if (!removed) m.textContent = "New restore code made, but the old one may still work.";
         });
       }, function () {
-        x.disabled = false; m.textContent = "Couldn't reset. Your old code still works.";
+        x.disabled = false; m.textContent = "Couldn't reset. Your old restore code still works.";
       });
     });
   }
@@ -543,10 +544,10 @@ body.no-passes #acct-sec{margin-top:30px}
     s.body.appendChild(lab); s.body.appendChild(inp); s.body.appendChild(err);
     var go = s.button("Restore", "file-btn", function () {
       var code = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      if (code.length !== 16) { err.textContent = "The code is 16 letters and numbers."; return; }
+      if (code.length !== 16) { err.textContent = "The restore code is 16 letters and numbers."; return; }
       go.disabled = true; err.textContent = "Looking...";
       rpc("load_vault", { p_code: code }).then(function (rows) {
-        if (!rows) { go.disabled = false; err.textContent = "No passes found for that code. Check it and try again."; return; }
+        if (!rows) { go.disabled = false; err.textContent = "No passes found for that restore code. Check it and try again."; return; }
         // Keep passes already on this phone; for the same pass, keep the lower count.
         rows.forEach(function (r) {
           var mine = cards.filter(function (c) { return c.id === r.id || (r.code && c.code === r.code); })[0];
@@ -661,7 +662,7 @@ body.no-passes #acct-sec{margin-top:30px}
   function render() {
     list.textContent = "";
     var sum = cards.reduce(function (t, c) { return t + c.left; }, 0);
-    document.getElementById("total").textContent = cards.length ? sum + (sum === 1 ? " use left" : " uses left") : "";
+    document.getElementById("total").textContent = cards.length ? sum + (sum === 1 ? " total use left" : " total uses left") : "";
     document.body.classList.toggle("no-passes", !cards.length);
     if (!cards.length) return;
     cards.slice().sort(function (a, b) { return expKey(a) - expKey(b); }).forEach(function (c, i, all) {
@@ -885,6 +886,7 @@ body.no-passes #acct-sec{margin-top:30px}
       var later = btn("Not now", "", close);
     } else {
       para("Add Passbook to your Home Screen so it works like an app.");
+      para("If you skip this, your passes may be erased when you don't open Passbook for a week.").className = "w-warn";
       function step(svg, text, noteHtml) {
         var r = document.createElement("div");
         r.className = "w-step";
