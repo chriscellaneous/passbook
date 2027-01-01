@@ -81,7 +81,7 @@ body {
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 .wrap { max-width: 420px; margin: 0 auto; display: grid; gap: 10px; transition: padding-top 0.3s ease; }
-body.no-passes .wrap { padding-top: 12svh; }
+body.no-passes .wrap { padding-top: 7svh; }
 @media (prefers-reduced-motion: reduce) { .wrap { transition: none; } }
 h1 { font-size: min(calc((100vw - 32px) / 9.4), 2.95rem); display: flex; align-items: center; justify-content: center; gap: .3em; font-weight: 900; margin: 0; white-space: nowrap; text-align: center; text-transform: uppercase; color: var(--accent); }
 h2 { font-size: 0.9rem; margin: 0; color: var(--accent); }
@@ -248,10 +248,25 @@ button.file-btn { border: none; font: inherit; }
 .pass-overlay .pass-actions button.done-btn{min-height:76px;font-size:1.5rem}
 .fine .affil{color:var(--muted);text-align:center;text-wrap:balance}
 #help-btn{display:block;width:100%;min-height:46px;margin:0;padding:6px 18px;border:none;border-radius:12px;background:#48484a;color:#fff;font-size:1rem;font-weight:700;text-transform:uppercase;text-decoration:none}
-body.no-passes header.stack{margin-bottom:5svh}
-body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{margin-top:7svh}
+body.no-passes header.stack{margin-bottom:0}
+body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{margin-top:3svh}
 .acct-msg.local-only{color:#ff5468;font-weight:700}
 .credit{margin:6px 0 0;text-align:center;font-size:.8rem;color:var(--muted)}
+.welcome{display:none;text-align:center;margin:0;text-wrap:balance}
+body.no-passes .welcome{display:block}
+.welcome.slogan{font-weight:800;font-size:1.15rem}
+.welcome.what{color:var(--muted);font-size:1rem}
+body.no-passes .logo-mark{animation:bouncein 1.1s linear .35s both}
+@keyframes bouncein{0%{transform:translateX(-100vw);animation-timing-function:cubic-bezier(.3,.7,.5,1)}55%{transform:translateX(0);animation-timing-function:ease-out}70%{transform:translateX(-26px);animation-timing-function:ease-in}83%{transform:translateX(0);animation-timing-function:ease-out}92%{transform:translateX(-8px);animation-timing-function:ease-in}100%{transform:translateX(0)}}
+html,body{overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){body.no-passes .logo-mark{animation:none}}
+.acct-msg.local-only{white-space:pre-line;font-style:italic;font-size:.82rem;line-height:1.3;margin-bottom:10px}
+.welcome.slogan{color:var(--accent);font-size:1.5rem;line-height:1.2}
+.welcome.what{font-size:.9rem}
+body.no-passes #total{display:none}
+body.no-passes #acct-sec{margin-top:30px}
+#acct-btn{background:#fff;color:#c8102e;border-color:#fff}
+#restore-btn{background:transparent;color:#fff;border:2px solid #c8102e}
 </style>
 </head>
 <body>
@@ -261,16 +276,10 @@ body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{mar
     <div class="add-head title-row">
       <h1 aria-label="Passbook"><img class="logo-mark" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAABgCAYAAADM3VaqAAAOy0lEQVR4Xu1dCWwc1Rn+3swePmPHdhxyQCBF5KAgKCqQliCgFCooR8WRVuVSExCngJCiHkIUqFSVQ0CDShPKVQloBRUpECSEElQCgbaCgOqQxDmANCFRIE4ce23Huzuv+t68t1476z3s2d3ZZT5pCVnPeGbeN//77z8CGSCltIQQjvmRlLIdQB0AficynROgaJAALABfCSF6eRUpJTkQ6RwZHEIODxZCSCllLYBLAJwH4HgAEwEkA0JLDkPo5wDWAXhBCPGuJnaY4BEpQjXrpJ1kfh/APQDmlfz2A+RCP4CXATwohFgnpbSFEBS0IULTRVhKeSeAewFEKd1p22yw1ZYX5IIfW9/GFwAWCCHeSVeRiiTzhSbz9/oEsm5ODuAfkFRyEwKwS5O6xnDI/VXtw1LKswGsBBDWbwIVcQD/wgjcZwDOEEJ8Ti4NmbRgfwsgEpBZMeDuSVKPpIokmeTOSCGt2VO0vgwks3KgSARwEYCjadAa8uiaKHVaOc8SQHsp5KwJAD0TWDpoQD9T/T1YpoqDEcKTDYEMIJDhAJUJ404eLaWcYPbglGMaoOJgCKVx1GK22CBoUPlI0KgNdGb1QAllQGiVISC0yhAQWmUICK0yBIRWGQJCqwwBoVWGgNAqA7Pe/oGTKjQcB+hfSxZHuZ9MkJJlGmnJirEgj+uUAf4i1PJqw8gRyRxG9niinuM5tzjwDaHOYByDO3aPv+qXa5x0EJrYhFBLs5vhHbHuvI4zODi6BOcLKWFFI4hMOyzfM4qOshMqHQfCstC/aRs65l8OEbbHlWYXIRvxvV2Y/subcMS9iyGTSfVdilhHYuOlN6CvoxNWXS3GvM1bFpzePtR/+zgc98+/FZ2ofFF2QlOQEjKRAAT1m6oLz/cZXKg0r1vpqH5PcrSMoPtz80kRmu/1lO6FegnVdRL+yjz6h1CCOlTww0VPpklqrsoYGkDuIru/I4tBpNhwf87jHRKvjKTUW5EF7nV4j+61clynDPAXoVxVLq4QOOa5R1Fz5DQttTmMJelAhML4dPF96Fn7AUSu48mJbSHZ3YPpd92C1kt+AGdgUH2XDTLpwKqJ4svnV2Dn/cthhX22fLpY15doOHEuItOnFHRvoaZGV7LzsT6FUC9LdObhqDv2mIKuE50xHeB2G2EJs7/glZ/gOZxYvzKYlJ7KKjZaJ6pjk4XpXpJ6cFDpUVrZuaCO4XV4Tr46t8Tw355hYGk9JQS6XnkTB9b8G1ZdnTZihLJe7Qn1mHrbQuU65NSbo4HEWBaskEDfhi3Y8/SLals1xg9/7hwcxGHX/hg1M2f4Um+mw7+EGgiBfSvfwo7lf0TYblVEckuViCPc2o4pN1wBkIDxwhIY2LQV2x94ECGrGdJxrVfq44TsQfNZ30HN0azD8jf8Tyg7phrqEQ61Idw2MbWtysGE+ruXW5+IRBCOtiHUPEG/OK7lLHqiED7Ul5lQEYQaXUodafSk60d67AMafczrGD/W0n6t9j/9joogNKUfjX+Z/qfXGPm7c/m0PkNFEEppkTIOGddSSeuU/x/PYQEXCiWh+jopCbUg4/EhI8m/UKERQ6jp1Gb+im1qBcbdigu7vg7hiS0ITWx2t0ISOhhHqKXJex3a2gK7aYQOjYYhwv7zOXW3oEk/0AUVJJTksS+UXxi/1Ew7KT+xjoPDf30Tpt2xaDh5apSEUAaTiseOM/VGvdl0xqn41qbVh74kUsKe4AYtVKC//DDt+elxBG5XcRL6FYCFADi65kx2AwM4Qt9zhuRTiUAHPukosqz6OvXJCB5HQtUj5or5ZgC3WW7pDOtFQgi1cthL5uOcQSYPxngd70BhU9IIYD2AVwD8F8BOALtDQogYgNf19Z6RUk4HcDuAW9La80suqVZDnRtbzRFfTQUg1H4TKoxU5jNrohC2rT5ZIQSsqLvtipoI51J4R1H+MGRyxM1DAJ4XQuxNP13pUI5GMRIphNgB4A4pZSeApSUlNbVGEluu+xXshqHIUHZIwLbRu269ynEmug/kXCIlkY0N2PXYX7DvtdVw4gmO9Ml6Hkm0wmH0b/scdmOD0uMlhJlXtAXA5Rxpo7kz0kruHEVo+pwb3avP4VPL9Fv4aNrsheJJKtNZITuV4O5evTYV5sud8Xbre0imVRuF6LXd9NYocCXSglVXg76OTYh90KH1Zi6pE2oHENEI7PpaJJk8zyXZ3sCoPk49uUwI8ZGUktwlR04TO8Rt0RNRzHQUknoagCuKPRaOgYL4/i4IPUlHpcAKDIAn9h+A6LEQT+5Fsrdv1KVMdO1HvLcLVowznNQLXdCyO7EYnFgfkjKGxL7ugs4dBxhFuU+TyWFTGX22jH6onibGdn0+6WN6KEOjFpXCnj4HzGJGJk/C9DtvhrApBbnOGh0qzxnrQ9PZ33UPYhJasabPEQKTr/8p4rv2uOE8Z4wXs5ipiSN6xNSx32x+MHrzY0DZOHySUcsjRyXHjIrTeBXA+cGUlLLAzCN6SAixZORgzZEYNVKkpVTNkZNSrtWEjvF1zgPKffCiLpeQQ+UoGaCCE149CatQiqtHaQyQ1PfNCL9sq5lv6M+rlc6yV7pGUSlQZAK8hDGGBgFs0UKW9VX0D6FKsLwQm7SK9q8hRrftXZgVHiV84jEyZVMK/m4MJaD+hX47VWiWY2vU041py9Unc3YuY25qSlWuXzYusODPk96WNB1aoDviU5iEySlCiJdISLb7zGblmsGO39OhQTPY0VO3Jb1yftOCm4eq3McIEbIQ39eNKTdciam3L3Qr54thtNDdKc1uYPToNgCnA2pObsbx5ERGHaqjRfyTvudvdKTI+ENFgTNwEH3rN6ciRYqEAl8dWsn0Qxk0iO/+crjS8BLp2R1dR1xEGL9zJoDrhRB3kR8zSn7kdYcRqrdZSqaq7ZBSLgHASFFRyXQ3c6FCd6a3JXmg121nUNtm1l0m1RZo1dfDrqtBsq+veDVAmszBnbtV7dGoWSBvYUhljH2HDsvaevtlDDe1QCY4r4wjHRek31kD4FYAHFdeuhSadBidVCTO+N2diEyZVEDlfAi7lj7rSjltB08s5uFgeJIZnT3P/h3bbr0bdXOPweyXHkdkCjOPRTXGzF7FuYxLqUZJqrk7s6OmB+eVnymlrNf7NNNnxhAqC9qv/BHCk9sKunbXijcRW7e+4BhwPjBk7n3xdWy57hewGxrQ/d57iH28AZGpk4unq4dgtirm8EjqsQD+DKAjPUAfklKyqPUaAPMBsCfgJJ1ALWvVAoPeKtnMdsMsJZQqusSt2dT+FMGyNWR2rVyFzqsXIzShEYmubrRdfAEmzD9ZxYOFVZKgSDqpzFdfpSNIzI+uYrKbW+5kRvEBTEp7G4qvM3NApbhUX6eF2Efr0d/5KaxIWmKZlQw1UTSfczoEm4YKrc4z3Wa5cqCq7CSE/aveRedPboVdW6tetqaz5mHWc4+6PabKMMr1RJ7BkEqOOBb3XP2bOdX6fWMUMddkilzTa4vKDyGwe9kL2PGnxxGJtGqdylaIOMLt7Tipc7Uq6ioIKctUpNymTDA1RD1rP8SmS29UxCZ6etF46olKd5JM43aVGCSVW4Ip7iMO8j+GUJJoDijdu5YnuHBhu1m12acKrVn11zzGqj9KpZTKVbJqazKSYsjs/bADGy6+zj2+fwD1x83G7JeXw2anm+4+LyPIlalYULzlCv35A6pgzK1mH/kpCHr6SXzPXqw/9yp8eOzZ2P/G27obe6gK37Tx932yGRsvulYRz86zmm/MwJx/PIHwpBY/kJkRlUGoR1ChRSFw4O1/oevNN5Dc242Nl93okhqy3VYLHVka2LYdGy5YhMS+A4CTRGTaZMx57UlEph/mBjDGWTZaLFQGocbgYfVB+qdAi1aRICUmnH4ymk49TUke9WI6qTTGGDTYcMFCDO7ao64Xam3G3NeeQs1Rh2vC/bts/r2zNLAVwZEDcPpGfAYGCnvR9QsQbm/DnBXLUX/CXCR7Y8pK5mSU7lXvKnfkk/N/hoGt22FFwqoYbM6rT6J21kxXrxYjLuwh8s2Hlg9SYuriRWhb8EPXPTFBLkZLIiE39FZI5TxJdRwVtCBRlESWf9p1tei8egki7a3o37jVbfq1bcxe8QTqj5/jp6r5rPAtocr4oaHiOGqr4yeja2GOs8y4tzzAIARJbW91Sb1wEXo/6FDbb//mz1zLN5nEnJeXofGUEyqGTF9buZwCpup0czTaqgBEJDx0bJ4xXDVnKDlEasNJ30S8a59aFLbgz/rrUjSdOU9HiUoSBfIE/pLQtMr5nQ8sQ7itJb9BGNx+w7YrXTVR5fznA9VqQVIntShJ3XzNEvRt6MRRD9+NieedqSXTX0uUC766Wy4wE9Qk9otHnnYtylxPoMF3IdRYr6rhRSw2VI+bCyTVkYrUuSufgtPXnxoZV6qiNS/hG0Kp0xLdPSnDxyU3/62OxCf7B9RQxkSyB06/ioTlB7pCOhxYxnCeJyg7oUYCQ40NaD5n/rjdAr4IbFaim6GQr69qjuP27dOgQT5gDwt7Qd8BQDOydMnsAF7BcPY/VpeUXUKHYax9JplQmgIu38FfhJrGogBjRkWE/gLkj4DQKkNAaJUhILTKEBBaZQgIrTIEhFYZAkKrDAGhVYaA0CqDITRXv14A/0ONrzRtD/knHgP4DWZCDSdz7iahnOa4PfUPhwWoRFA6twoh4uzW7gHAyY75tEoH8B/MZJT/8NaMDn0eUB1oAamVBdPDy5G4axSheq4CR79xMrIZQxagMmAIfUoI8Slb81Urmh66cD+g5rGqOayV8Txfa3C8Krl6C8AfzFwpM4uIf1KPLtCk0uolqYE74z+QE0MmZxbdpseUK8FMlb1yTLmevMlZC88Aai4OQbE2hUj5lskG8BbGNTENvgRnKvycgpg+cnUYQeYHUkr+q233ALgQQLO39xZgnGB139MAHhZC7B85P/cQiUs/QEo5C8BZAOZpiT1Kb8WBpJYOVH2f0M8ElGuyhgYQL59pGHJGYvQgo2ETqqSUDQA4OMhYVgFKA6o7Tg9LzSzOxI/B/wFNGP3kCc3kNwAAAABJRU5ErkJggg=="><span class="logo-word"><span class="lw-a">Pass</span><span class="lw-b">book</span></span></h1>
     </div>
+    <p class="welcome slogan"><span style="color:#fff">We keep count.</span><br>You keep going.</p>
+    <p class="welcome what">Passbook remembers how many uses are left on your parking passes, so you don't have to.</p>
   </header>
-<p class="total" id="total"></p>
-
-
-
-  <section class="stack" aria-label="My passes">
-    <div id="list" class="stack"></div>
-  </section>
-
-  <section class="stack" aria-label="Add a pass">
+<section class="stack" aria-label="Add a pass">
     <form id="add-form" class="stack" autocomplete="off">
       <button type="button" class="file-btn" id="scan-btn">Add a pass</button>
       <button type="button" class="linkish" id="pick-btn" hidden>Choose a photo</button>
@@ -294,14 +303,21 @@ body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{mar
     </form>
   </section>
 
+  <p class="total" id="total"></p>
+
+
+
+  <section class="stack" aria-label="My passes">
+    <div id="list" class="stack"></div>
+  </section>
+
   <section class="stack acct" id="acct-sec" aria-label="Backup">
-    <p class="acct-msg" id="acct-msg" role="status" aria-live="polite"></p>
     <button type="button" class="acct-btn" id="acct-btn">Get a restore code</button>
-    <button type="button" class="acct-btn" id="restore-btn">I have a restore code</button>
+    <button type="button" class="acct-btn" id="restore-btn">Enter restore code</button>
+      <p class="acct-msg" id="acct-msg" role="status" aria-live="polite"></p>
       <div class="fine">
         <p class="affil">This program is not affiliated with the University of Cincinnati, the College of Medicine, or any cardmember services.</p>
       </div>
-      <p class="credit">Created by CLC&trade;</p>
   </section>
 </div>
 
@@ -399,7 +415,7 @@ body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{mar
         backupState === "waiting" ? "Not backed up yet. It will try again when you are connected." : "Your passes are backed up.";
       b.textContent = "Show my restore code";
     } else {
-      m.textContent = "Your passes are saved on this phone only.";
+      m.textContent = "Your passes are saved on this device.\nIf you erase your browser history, they'll disappear.\nConsider a backup code to keep them safe.";
       b.textContent = "Get a restore code";
     }
   }
@@ -800,13 +816,19 @@ body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{mar
       return b;
     }
     function close() { markSeen(); if (ov.parentNode) ov.parentNode.removeChild(ov); }
-    if (standalone) {
+    var camOk = false;
+    try { camOk = !!localStorage.getItem("passbook.cameraOk.v1"); } catch (e) {}
+    if (standalone && camOk) {
+      para("You're all set. Tap ADD A PASS to scan your card.");
+      para("Keep your paper cards. If this app is deleted, the passes saved in it can be lost.");
+      btn("Got it", "", close);
+    } else if (standalone) {
       var p1 = para("To scan your passes, Passbook needs to use your camera. Tap ALLOW CAMERA, then tap Allow when your phone asks.");
       para("Keep your paper cards. If this app is deleted, the passes saved in it can be lost.");
       var allow = btn("Allow camera", "file-btn", function () {
         allow.disabled = true;
         function done(ok) {
-          if (ok) { close(); return; }
+          if (ok) { try { localStorage.setItem("passbook.cameraOk.v1", "1"); } catch (e) {} close(); return; }
           p1.textContent = "The camera is blocked. You can turn it on later in your phone's Settings. You can still add passes from a photo.";
           allow.hidden = true;
           later.textContent = "Got it";
@@ -869,6 +891,7 @@ body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{mar
       btn("Got it", "", close);
     }
     outer.appendChild(btns);
+    var cr = document.createElement("p"); cr.className = "credit"; cr.textContent = "Created by CLC\u2122"; outer.appendChild(cr);
     ov.appendChild(outer);
     document.body.appendChild(ov);
   }
@@ -928,6 +951,7 @@ body.no-passes #add-form~*,body.no-passes section[aria-label="Add a pass"]~*{mar
 
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
       .then(function (stream) {
+        try { localStorage.setItem("passbook.cameraOk.v1", "1"); } catch (e) {}
         if (!camOv) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
         camStream = stream;
         video.srcObject = stream;
