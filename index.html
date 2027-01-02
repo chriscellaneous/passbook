@@ -863,11 +863,11 @@ body.no-passes #acct-sec{margin-top:30px}
     try { camOk = !!localStorage.getItem("passbook.cameraOk.v1"); } catch (e) {}
     if (standalone && camOk) {
       para("You're all set. Tap ADD A PASS to scan your card.");
-      para("Keep your paper cards. If this app is deleted, the passes saved in it can be lost.");
+      para("Keep your paper cards. If this app is deleted, your restore code brings your passes back. Without one, they can be lost.");
       btn("Got it", "", close);
     } else if (standalone) {
       var p1 = para("To scan your passes, Passbook needs to use your camera. Tap ALLOW CAMERA, then tap Allow when your phone asks.");
-      para("Keep your paper cards. If this app is deleted, the passes saved in it can be lost.");
+      para("Keep your paper cards. If this app is deleted, your restore code brings your passes back. Without one, they can be lost.");
       var allow = btn("Allow camera", "file-btn", function () {
         allow.disabled = true;
         function done(ok) {
@@ -918,7 +918,7 @@ body.no-passes #acct-sec{margin-top:30px}
       step(ICO_PLUS, "2. Tap ADD TO HOME SCREEN or INSTALL APP.");
       step(ICO_ADD, "3. Tap ADD or INSTALL to confirm.");
       para("Open Passbook from your Home Screen and scan your passes there.");
-      para("[Keep your paper cards. If the app is deleted, the passes saved in it can be lost.]");
+      para("[Keep your paper cards. If the app is deleted, your restore code brings your passes back. Without one, they can be lost.]");
       window.__welcomeInstall = function () {
         if (!installEvt || card.querySelector(".w-install")) return;
         var ib = document.createElement("button");
